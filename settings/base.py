@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 # python imports
+from datetime import timedelta
 from pathlib import Path  # noqa: F401, I001
 
 import os
@@ -47,6 +48,8 @@ DJANGO_APPS = [
 
 THIRD_PARTY_APPS = [
     "rest_framework",
+    "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
 ]
 
 PROJECT_APPS = [
@@ -55,6 +58,13 @@ PROJECT_APPS = [
 ]
 
 INSTALLED_APPS = UNFOLD_APPS + DJANGO_APPS + THIRD_PARTY_APPS + PROJECT_APPS
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": BLOG_REDIS_URL,
+    }
+}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -190,11 +200,15 @@ UNFOLD = {
                 },
                 {
                     "title": "Published",
-                    "link": lambda request: f"{reverse_lazy('admin:blog_post_changelist')}?status__exact=published",
+                    "link": lambda request: (
+                        f"{reverse_lazy('admin:blog_post_changelist')}?status__exact=published"
+                    ),
                 },
                 {
                     "title": "Drafts",
-                    "link": lambda request: f"{reverse_lazy('admin:blog_post_changelist')}?status__exact=draft",
+                    "link": lambda request: (
+                        f"{reverse_lazy('admin:blog_post_changelist')}?status__exact=draft"
+                    ),
                 },
             ],
         },
@@ -246,8 +260,20 @@ STATIC_URL = "static/"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@blog.local"
+
+# Django REST Framework & Simple JWT
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+REFRESH_TOKEN_LIFETIME = timedelta(days=1)
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ],
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": ACCESS_TOKEN_LIFETIME,
+    "REFRESH_TOKEN_LIFETIME": REFRESH_TOKEN_LIFETIME,
 }

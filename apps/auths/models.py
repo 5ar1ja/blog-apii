@@ -10,6 +10,8 @@ from django.db import models
 # Constants
 FIRST_NAME_MAX_LENGTH = 50
 LAST_NAME_MAX_LENGTH = 50
+EMAIL_MAX_LENGTH = 255
+PASSWORD_MAX_LENGTH = 128
 
 
 class UserManager(BaseUserManager["User"]):
@@ -50,7 +52,7 @@ class UserManager(BaseUserManager["User"]):
 class User(AbstractBaseUser, PermissionsMixin):
     """Custom user model extending AbstractBaseUser and PermissionsMixin."""
 
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, max_length=EMAIL_MAX_LENGTH)
     first_name = models.CharField(max_length=FIRST_NAME_MAX_LENGTH)
     last_name = models.CharField(max_length=LAST_NAME_MAX_LENGTH)
     is_active = models.BooleanField(default=True)
